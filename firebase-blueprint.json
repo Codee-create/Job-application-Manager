@@ -1,0 +1,91 @@
+{
+  "entities": {
+    "Application": {
+      "title": "Application",
+      "description": "Job application entity tracked by the user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "companyName": { "type": "string" },
+        "companyLogo": { "type": "string" },
+        "companyWebsite": { "type": "string" },
+        "industry": { "type": "string" },
+        "companyLocation": { "type": "string" },
+        "jobTitle": { "type": "string" },
+        "jobId": { "type": "string" },
+        "jobDescription": { "type": "string" },
+        "employmentType": { "type": "string" },
+        "workMode": { "type": "string" },
+        "salary": { "type": "string" },
+        "jobPostingUrl": { "type": "string" },
+        "dateApplied": { "type": "string" },
+        "applicationSource": { "type": "string" },
+        "status": { "type": "string" }
+      },
+      "required": ["userId", "companyName", "jobTitle", "employmentType", "workMode", "dateApplied", "applicationSource", "status"]
+    },
+    "Interview": {
+      "title": "Interview",
+      "description": "An interview scheduled for a job application.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "applicationId": { "type": "string" },
+        "companyName": { "type": "string" },
+        "jobTitle": { "type": "string" },
+        "interviewDate": { "type": "string" },
+        "interviewTime": { "type": "string" },
+        "interviewMode": { "type": "string" },
+        "interviewerName": { "type": "string" },
+        "meetingLink": { "type": "string" },
+        "notes": { "type": "string" }
+      },
+      "required": ["userId", "applicationId", "companyName", "jobTitle", "interviewDate", "interviewTime", "interviewMode"]
+    },
+    "Document": {
+      "title": "Document",
+      "description": "A career document or online profile link registered by the user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "type": { "type": "string" },
+        "url": { "type": "string" },
+        "version": { "type": "string" }
+      },
+      "required": ["userId", "name", "type", "url"]
+    },
+    "Note": {
+      "title": "Note",
+      "description": "General or preparation notes about job search or a specific company.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "applicationId": { "type": "string" },
+        "companyName": { "type": "string" },
+        "title": { "type": "string" },
+        "content": { "type": "string" },
+        "category": { "type": "string" }
+      },
+      "required": ["userId", "title", "content", "category"]
+    }
+  },
+  "firestore": {
+    "/applications/{applicationId}": {
+      "schema": "Application",
+      "description": "Collection of all job applications."
+    },
+    "/interviews/{interviewId}": {
+      "schema": "Interview",
+      "description": "Collection of all interview events."
+    },
+    "/documents/{documentId}": {
+      "schema": "Document",
+      "description": "Collection of career documents."
+    },
+    "/notes/{noteId}": {
+      "schema": "Note",
+      "description": "Collection of career notes."
+    }
+  }
+}

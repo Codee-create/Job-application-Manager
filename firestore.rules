@@ -1,0 +1,98 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default-deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Common helpers
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // Application validation helper
+    function isValidApplication(app) {
+      return app.userId == request.auth.uid
+        && app.companyName is string && app.companyName.size() > 0 && app.companyName.size() <= 100
+        && app.jobTitle is string && app.jobTitle.size() > 0 && app.jobTitle.size() <= 100
+        && app.employmentType is string && app.employmentType.size() <= 50
+        && app.workMode is string && app.workMode.size() <= 50
+        && app.dateApplied is string && app.dateApplied.size() <= 50
+        && app.applicationSource is string && app.applicationSource.size() <= 50
+        && app.status is string && app.status.size() <= 50;
+    }
+
+    // Interview validation helper
+    function isValidInterview(intv) {
+      return intv.userId == request.auth.uid
+        && intv.applicationId is string && intv.applicationId.size() <= 100
+        && intv.companyName is string && intv.companyName.size() > 0 && intv.companyName.size() <= 100
+        && intv.jobTitle is string && intv.jobTitle.size() > 0 && intv.jobTitle.size() <= 100
+        && intv.interviewDate is string && intv.interviewDate.size() <= 50
+        && intv.interviewTime is string && intv.interviewTime.size() <= 50
+        && intv.interviewMode is string && intv.interviewMode.size() <= 50;
+    }
+
+    // Document validation helper
+    function isValidDocument(doc) {
+      return doc.userId == request.auth.uid
+        && doc.name is string && doc.name.size() > 0 && doc.name.size() <= 100
+        && doc.type is string && doc.type.size() <= 50
+        && doc.url is string && doc.url.size() <= 500;
+    }
+
+    // Note validation helper
+    function isValidNote(note) {
+      return note.userId == request.auth.uid
+        && note.title is string && note.title.size() > 0 && note.title.size() <= 100
+        && note.content is string && note.content.size() <= 10000
+        && note.category is string && note.category.size() <= 50;
+    }
+
+    // Match patterns
+    match /applications/{applicationId} {
+      allow read: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow create: if isSignedIn() && isValidApplication(incoming());
+      allow update: if isSignedIn() && existing().userId == request.auth.uid && isValidApplication(incoming());
+      allow delete: if isSignedIn() && existing().userId == request.auth.uid;
+    }
+
+    match /interviews/{interviewId} {
+      allow read: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow create: if isSignedIn() && isValidInterview(incoming());
+      allow update: if isSignedIn() && existing().userId == request.auth.uid && isValidInterview(incoming());
+      allow delete: if isSignedIn() && existing().userId == request.auth.uid;
+    }
+
+    match /documents/{documentId} {
+      allow read: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow create: if isSignedIn() && isValidDocument(incoming());
+      allow update: if isSignedIn() && existing().userId == request.auth.uid && isValidDocument(incoming());
+      allow delete: if isSignedIn() && existing().userId == request.auth.uid;
+    }
+
+    match /notes/{noteId} {
+      allow read: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow create: if isSignedIn() && isValidNote(incoming());
+      allow update: if isSignedIn() && existing().userId == request.auth.uid && isValidNote(incoming());
+      allow delete: if isSignedIn() && existing().userId == request.auth.uid;
+    }
+  }
+}

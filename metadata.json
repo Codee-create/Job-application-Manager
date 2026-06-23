@@ -1,0 +1,6 @@
+{
+  "name": "Job Application Manager",
+  "description": "A modern, full-stack Job Application Manager that helps users track company applications, interview processes, documents, bookmarks, and notes, complete with rich analytics, a Kanban board, and AI-powered insights.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
